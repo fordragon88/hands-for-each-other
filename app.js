@@ -238,9 +238,7 @@ const I18N = {
   }
 };
 let lang = 'en';
-// English is the default; Russian only when the visitor chooses it
-try { lang = localStorage.getItem('h4eo.lang') || 'en'; } catch (e) { /* storage may be blocked */ }
-if (!I18N[lang]) lang = 'en';
+// The page is in English. The Russian text is used only when the address ends with ?lang=ru
 
 function t(key, vars) {
   const s = I18N[lang][key] ?? I18N.en[key] ?? key;
@@ -251,9 +249,6 @@ function applyI18n() {
   document.title = t('docTitle');
   document.querySelectorAll('[data-i18n]').forEach(e => { e.textContent = t(e.getAttribute('data-i18n')); });
   document.querySelectorAll('[data-i18n-aria]').forEach(e => { e.setAttribute('aria-label', t(e.getAttribute('data-i18n-aria'))); });
-  const lb = $('langBtn');
-  lb.textContent = lang === 'en' ? 'Русский' : 'English';
-  lb.setAttribute('lang', lang === 'en' ? 'ru' : 'en');
   uiSig = '';
 }
 
@@ -710,11 +705,6 @@ function bindUi() {
   $('stopBtn').addEventListener('click', () => { if (app.robot) app.robot.handle({ t: 'stop' }, 'person'); });
   $('clearBtn').addEventListener('click', () => { if (app.robot) app.robot.handle({ t: 'stop.clear' }, 'person'); });
   $('lossBox').addEventListener('change', e => { if (app.loop) app.loop.blocked = e.target.checked; });
-  $('langBtn').addEventListener('click', () => {
-    lang = lang === 'en' ? 'ru' : 'en';
-    try { localStorage.setItem('h4eo.lang', lang); } catch (e) { /* ignore */ }
-    applyI18n(); setOtherWinText();
-  });
   $('helpBtn').addEventListener('click', () => {
     const box = $('helpBox'); box.hidden = !box.hidden;
     $('helpBtn').setAttribute('aria-expanded', String(!box.hidden));

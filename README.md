@@ -18,7 +18,7 @@ This repository holds the first small piece: a browser simulator in which one pe
 - Assist mode (shared autonomy): when the gripper is close to an object, the software finishes the approach.
 - Input by keyboard alone or by mouse alone (a chin joystick or a trackball acts as a mouse). Nothing needs dragging or holding. Gamepad input is written but has not been tested with a real gamepad yet.
 - Spoken-style text announcements for screen readers, and a text hint that tells where the next target is, in steps.
-- English by default, with a Russian version behind a button.
+- Interface in English.
 - Three ways to connect the two people:
   1. both on one screen;
   2. two windows of the same browser on one computer;
@@ -64,7 +64,7 @@ Keep both windows visible when you use two windows: browsers slow down pages in 
 
 ## Privacy
 
-The page stores one thing in your browser: the chosen language. It sends nothing to any server. In the two-device mode the two browsers connect directly; to find a route they ask a public STUN server (`stun.l.google.com`), which sees the network addresses but none of the content.
+The page stores nothing in your browser and sends nothing to any server. In the two-device mode the two browsers connect directly; to find a route they ask a public STUN server (`stun.l.google.com`), which sees the network addresses but none of the content.
 
 ## Licence
 
