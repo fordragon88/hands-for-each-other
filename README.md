@@ -18,7 +18,7 @@ This repository holds the first small piece: a browser simulator in which one pe
 - Assist mode (shared autonomy): when the gripper is close to an object, the software finishes the approach.
 - Input by keyboard alone or by mouse alone (a chin joystick or a trackball acts as a mouse). Nothing needs dragging or holding. Gamepad input is written but has not been tested with a real gamepad yet.
 - Spoken-style text announcements for screen readers, and a text hint that tells where the next target is, in steps.
-- English and Russian.
+- English by default, with a Russian version behind a button.
 - Three ways to connect the two people:
   1. both on one screen;
   2. two windows of the same browser on one computer;
@@ -69,9 +69,3 @@ The page stores one thing in your browser: the chosen language. It sends nothing
 ## Licence
 
 MIT. See [LICENSE](LICENSE).
-
-## Кратко по-русски
-
-Это ранний рабочий прототип проекта «Hands for Each Other»: браузерный симулятор, в котором один человек управляет роборукой, чтобы помочь другому, а тот, кому помогают, может остановить руку в любой момент.
-
-Рука симулируется, настоящий робот не подключён. Работают три задачи (подать чашку, поднять упавший телефон, нажать кнопку вызова), кнопка СТОП, автоматическая остановка при обрыве связи, помощь при захвате, управление одной клавиатурой или одной мышью (подбородочным джойстиком), русский и английский языки. Управление с геймпада написано, но на настоящем геймпаде ещё не проверено. Связь между двумя устройствами через интернет экспериментальная и проверена только между двумя вкладками на одном компьютере. Прототип ничего не записывает.

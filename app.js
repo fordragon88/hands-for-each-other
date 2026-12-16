@@ -238,7 +238,8 @@ const I18N = {
   }
 };
 let lang = 'en';
-try { lang = localStorage.getItem('h4eo.lang') || ((navigator.language || '').toLowerCase().startsWith('ru') ? 'ru' : 'en'); } catch (e) { /* storage may be blocked */ }
+// English is the default; Russian only when the visitor chooses it
+try { lang = localStorage.getItem('h4eo.lang') || 'en'; } catch (e) { /* storage may be blocked */ }
 if (!I18N[lang]) lang = 'en';
 
 function t(key, vars) {
