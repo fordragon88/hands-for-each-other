@@ -38,7 +38,7 @@ const I18N = {
     'help.mouse': 'Mouse, trackball or chin joystick: click a spot on the table and the arm goes there, or use the arrow buttons. Nothing needs dragging or holding.',
     'help.pad': 'Gamepad: the left stick or the D-pad moves the arm. A does the obvious action, X presses, Y releases, B halts the arm.',
     'help.stop': 'Stop: the person being helped has the STOP button (Escape on their keyboard). After a stop only they can allow the arm to move again.',
-    sceneTitle: 'Table, seen from above',
+    sceneTitle: 'Table and robot arm',
     logTitle: 'What just happened',
     taskTitle: 'Task',
     'task.handover.name': '1. Hand over the cup',
@@ -142,7 +142,7 @@ const I18N = {
     'help.mouse': 'Мышь, трекбол или подбородочный джойстик: щёлкните по столу, и рука поедет туда, или пользуйтесь кнопками со стрелками. Ничего не нужно тянуть или удерживать.',
     'help.pad': 'Геймпад: левый стик или крестовина двигают руку. A — очевидное действие, X — нажать, Y — отпустить, B — остановить движение.',
     'help.stop': 'Стоп: кнопка СТОП у человека, которому помогают (Escape на его клавиатуре). После остановки только он может разрешить руке двигаться.',
-    sceneTitle: 'Стол, вид сверху',
+    sceneTitle: 'Стол и роборука',
     logTitle: 'Что произошло',
     taskTitle: 'Задача',
     'task.handover.name': '1. Подать чашку',
@@ -815,6 +815,15 @@ function buildScene() {
   el('circle', { r: 3.4, class: 'grip-c' }, G.grip);
   G.jawA = el('line', { y1: -2.4, y2: 2.4 }, G.grip); G.jawB = el('line', { y1: -2.4, y2: 2.4 }, G.grip);
 }
+function assistTarget(s) {
+  const a = s.arm;
+  if (!s.assist || a.holding) return null;
+  const dc = dist(a, s.cup), dp = dist(a, s.phone), db = dist(a, BUTTON);
+  const best = Math.min(dc, dp, db);
+  if (best <= ASSIST_R) return best === dc ? s.cup : best === dp ? s.phone : BUTTON;
+  return null;
+}
+
 function draw(s) {
   const a = s.arm;
   G.cup.setAttribute('transform', `translate(${s.cup.x} ${s.cup.y})`);
@@ -832,12 +841,7 @@ function draw(s) {
   else G.mark.setAttribute('display', 'none');
   G.cap.classList.toggle('lit', !!s.pressed);
   // ring: what the assist would take
-  let ring = null;
-  if (s.assist && !a.holding) {
-    const dc = dist(a, s.cup), dp = dist(a, s.phone), db = dist(a, BUTTON);
-    const best = Math.min(dc, dp, db);
-    if (best <= ASSIST_R) ring = best === dc ? s.cup : best === dp ? s.phone : BUTTON;
-  }
+  const ring = assistTarget(s);
   if (ring) { G.ring.removeAttribute('display'); G.ring.setAttribute('cx', ring.x); G.ring.setAttribute('cy', ring.y); }
   else G.ring.setAttribute('display', 'none');
   G.cup.classList.toggle('active', s.task === 'handover' && !s.done.handover);
@@ -888,9 +892,22 @@ function syncUi(s, now) {
     if (h !== lastHint) { lastHint = h; $('sceneDesc').textContent = h; }
   }
 }
+let view3d;
 function frame() {
   const s = currentState() || IDLE;
-  draw(s); syncUi(s, performance.now());
+  if (!document.hidden) {
+    if (view3d) {
+      try {
+        if (!view3d.draw(s, assistTarget(s), app.remoteLost)) draw(s);
+      } catch (error) {
+        console.warn('3D view unavailable', error);
+        view3d.dispose();
+        view3d = null;
+      }
+    }
+    if (!view3d) draw(s);
+  }
+  syncUi(s, performance.now());
   requestAnimationFrame(frame);
 }
 // rendering also runs on a slow timer, so a window in the background still updates its text
@@ -905,6 +922,12 @@ function boot() {
   document.querySelectorAll('input[name=mode]').forEach(r => { r.checked = r.value === app.mode; });
   document.querySelectorAll('input[name=role]').forEach(r => { r.checked = r.value === app.role; });
   buildScene(); bindUi(); setup(); applyI18n(); setOtherWinText();
+  if (q.get('view') !== '2d' && location.protocol !== 'file:') {
+    import('./scene3d.js').then(({ createView }) => {
+      view3d = createView($('scene'), { BASE, HAND, TRAY, BUTTON, t,
+        goto: (x, y) => op({ t: 'goto', x, y }) });
+    }).catch(error => console.warn('3D view unavailable', error));
+  }
   say(t('task.' + (currentState() || IDLE).task + '.text'));
   requestAnimationFrame(frame);
 }
