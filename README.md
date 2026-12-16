@@ -12,7 +12,7 @@ This repository holds the first small piece: a browser simulator in which one pe
 
 - A simulated robot arm with a gripper at a bedside table.
 - The scene renders in 3D with an automatic 2D fallback, or you can choose 2D with `?view=2d`.
-- Three tasks: hand over a cup, pick up a phone that fell on the floor, press a call button.
+- Three tasks: hand over a cup, pick up a phone that fell on the floor, press a call button that is out of the person's reach, to call their human assistant.
 - Two roles: the operator, and the person being helped.
 - A STOP button for the person being helped. After a stop only they can allow the arm to move again.
 - The arm stops by itself when the connection to the operator is lost, and stays still when the connection returns.
