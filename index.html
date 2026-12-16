@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hands for Each Other: simulator prototype</title>
+<meta name="description" content="Early simulator prototype: one person operates a robot arm to help another person, with assistive inputs and a stop control.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#controls" data-i18n="skip">Skip to arm controls</a>
+
+<header class="top">
+  <div>
+    <h1 data-i18n="title">Hands for Each Other</h1>
+    <p class="sub" data-i18n="subtitle">Simulator prototype. One person operates a robot arm to help another person.</p>
+  </div>
+  <div class="top-actions">
+    <button type="button" id="langBtn" class="ghost">Русский</button>
+    <button type="button" id="helpBtn" class="ghost" aria-expanded="false" aria-controls="helpBox" data-i18n="help">How to control</button>
+  </div>
+</header>
+
+<section id="helpBox" class="card help" hidden aria-labelledby="helpTitle">
+  <h2 id="helpTitle" data-i18n="help">How to control</h2>
+  <ul>
+    <li data-i18n="help.keys">Keyboard: arrow keys or W A S D move the arm. A short press is one step, holding moves it continuously. G grips, R releases, P presses the button, Space does the obvious action, T tells you where the target is.</li>
+    <li data-i18n="help.mouse">Mouse, trackball or chin joystick: click a spot on the table and the arm goes there, or use the arrow buttons. Nothing needs dragging or holding.</li>
+    <li data-i18n="help.pad">Gamepad: the left stick or the D-pad moves the arm. A does the obvious action, X presses, Y releases, B halts the arm.</li>
+    <li data-i18n="help.stop">Stop: the person being helped has the STOP button (Escape on their keyboard). After a stop only they can allow the arm to move again.</li>
+  </ul>
+</section>
+
+<div id="banner" class="banner" role="alert" hidden></div>
+
+<main class="layout">
+  <section class="scene-wrap" aria-labelledby="sceneTitle">
+    <h2 id="sceneTitle" data-i18n="sceneTitle">Table, seen from above</h2>
+    <svg id="scene" role="img" aria-labelledby="sceneTitle sceneDesc" preserveAspectRatio="xMidYMid meet"></svg>
+    <p id="sceneDesc" class="scene-desc"></p>
+    <p id="status" class="status" aria-hidden="true"></p>
+    <h3 class="small-h" data-i18n="logTitle">What just happened</h3>
+    <ol id="log" class="log" role="log" aria-live="polite" aria-relevant="additions"></ol>
+  </section>
+
+  <div class="side">
+    <section class="card" aria-labelledby="taskTitle">
+      <h2 id="taskTitle" data-i18n="taskTitle">Task</h2>
+      <div class="tasks" role="group" aria-labelledby="taskTitle">
+        <button type="button" class="task" data-task="handover"><span class="tick" aria-hidden="true"></span><span data-i18n="task.handover.name">1. Hand over the cup</span></button>
+        <button type="button" class="task" data-task="phone"><span class="tick" aria-hidden="true"></span><span data-i18n="task.phone.name">2. Pick up the phone</span></button>
+        <button type="button" class="task" data-task="button"><span class="tick" aria-hidden="true"></span><span data-i18n="task.button.name">3. Press the call button</span></button>
+      </div>
+      <p id="taskText" class="task-text"></p>
+      <p id="progress" class="progress"></p>
+      <div class="row">
+        <button type="button" id="resetTask" class="ghost" data-i18n="resetTask">Start this task again</button>
+        <button type="button" id="resetAll" class="ghost" data-i18n="resetAll">Start everything again</button>
+      </div>
+    </section>
+
+    <section class="card operator-only" id="controls" aria-labelledby="opTitle" tabindex="-1">
+      <h2 id="opTitle" data-i18n="opTitle">Operator: arm controls</h2>
+      <p id="opNote" class="note"></p>
+      <div class="controls">
+        <div class="dpad" role="group" aria-labelledby="dpadTitle">
+          <span id="dpadTitle" class="vh" data-i18n="dpadTitle">Move the arm one step</span>
+          <button type="button" class="op" data-dir="-1,-1" data-i18n-aria="dir.ul" aria-label="Up and left">↖</button>
+          <button type="button" class="op" data-dir="0,-1" data-i18n-aria="dir.u" aria-label="Up">↑</button>
+          <button type="button" class="op" data-dir="1,-1" data-i18n-aria="dir.ur" aria-label="Up and right">↗</button>
+          <button type="button" class="op" data-dir="-1,0" data-i18n-aria="dir.l" aria-label="Left">←</button>
+          <button type="button" class="op halt" id="haltBtn" data-i18n-aria="dir.halt" aria-label="Halt the arm">■</button>
+          <button type="button" class="op" data-dir="1,0" data-i18n-aria="dir.r" aria-label="Right">→</button>
+          <button type="button" class="op" data-dir="-1,1" data-i18n-aria="dir.dl" aria-label="Down and left">↙</button>
+          <button type="button" class="op" data-dir="0,1" data-i18n-aria="dir.d" aria-label="Down">↓</button>
+          <button type="button" class="op" data-dir="1,1" data-i18n-aria="dir.dr" aria-label="Down and right">↘</button>
+        </div>
+        <div class="actions">
+          <button type="button" class="op act" id="gripBtn" data-i18n="act.grip">Grip (G)</button>
+          <button type="button" class="op act" id="releaseBtn" data-i18n="act.release">Release (R)</button>
+          <button type="button" class="op act" id="pressBtn" data-i18n="act.press">Press (P)</button>
+          <button type="button" class="ghost" id="hintBtn" data-i18n="act.hint">Where is the target? (T)</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="assistBox" checked> <span data-i18n="opt.assist">Assist: the software finishes the approach when the arm is close</span></label>
+      <label class="check"><input type="checkbox" id="slowBox"> <span data-i18n="opt.slow">Slow arm speed</span></label>
+    </section>
+
+    <section class="card person person-only" id="personPanel" aria-labelledby="personTitle">
+      <h2 id="personTitle" data-i18n="personTitle">Person being helped</h2>
+      <button type="button" id="stopBtn" class="stop" data-i18n="stop">STOP</button>
+      <button type="button" id="clearBtn" class="go" disabled data-i18n="clear">Allow the arm to move again</button>
+      <p class="note" data-i18n="stopNote">Escape also stops the arm. After a stop only you can allow it to move again.</p>
+    </section>
+
+    <section class="card operator-remote" aria-labelledby="personInfoTitle">
+      <h2 id="personInfoTitle" data-i18n="personTitle">Person being helped</h2>
+      <p class="note" data-i18n="remoteStopNote">The STOP button is on their screen. Escape on your keyboard halts the arm.</p>
+    </section>
+
+    <section class="card" id="connPanel" aria-labelledby="connTitle">
+      <h2 id="connTitle" data-i18n="connTitle">Connection</h2>
+      <fieldset>
+        <legend data-i18n="mode.legend">Where are the two people?</legend>
+        <label class="check"><input type="radio" name="mode" value="solo" checked> <span data-i18n="mode.solo">Both on this screen</span></label>
+        <label class="check"><input type="radio" name="mode" value="windows"> <span data-i18n="mode.windows">Two windows on this computer</span></label>
+        <label class="check"><input type="radio" name="mode" value="devices"> <span data-i18n="mode.devices">Two devices over the internet</span></label>
+      </fieldset>
+      <fieldset id="roleSet" hidden>
+        <legend data-i18n="role.legend">Who is at this screen?</legend>
+        <label class="check"><input type="radio" name="role" value="operator" checked> <span data-i18n="role.operator">Operator</span></label>
+        <label class="check"><input type="radio" name="role" value="person"> <span data-i18n="role.person">Person being helped (the arm is here)</span></label>
+      </fieldset>
+      <p id="connStatus" class="conn-status" role="status" aria-live="polite"></p>
+
+      <div id="soloBox">
+        <label class="check"><input type="checkbox" id="lossBox"> <span data-i18n="solo.loss">Safety test: cut the connection</span></label>
+      </div>
+
+      <div id="windowsBox" hidden>
+        <p><a id="otherWin" href="#" target="_blank" rel="noopener"></a></p>
+      </div>
+
+      <div id="devicesBox" hidden>
+        <div id="rtcPerson" hidden>
+          <button type="button" id="inviteBtn" class="ghost" data-i18n="rtc.invite">1. Create an invitation code</button>
+          <label class="block"><span data-i18n="rtc.inviteOut">Invitation code: send it to the operator</span>
+            <textarea id="inviteOut" rows="3" readonly></textarea></label>
+          <button type="button" class="ghost copy" data-copy="inviteOut" data-i18n="copy">Copy</button>
+          <label class="block"><span data-i18n="rtc.replyIn">2. Paste the reply code from the operator</span>
+            <textarea id="replyIn" rows="3"></textarea></label>
+          <button type="button" id="connectBtn" class="ghost" data-i18n="rtc.connect">Connect</button>
+        </div>
+        <div id="rtcOperator" hidden>
+          <label class="block"><span data-i18n="rtc.inviteIn">1. Paste the invitation code from the other person</span>
+            <textarea id="inviteIn" rows="3"></textarea></label>
+          <button type="button" id="joinBtn" class="ghost" data-i18n="rtc.join">Make a reply code</button>
+          <label class="block"><span data-i18n="rtc.replyOut">2. Reply code: send it back</span>
+            <textarea id="replyOut" rows="3" readonly></textarea></label>
+          <button type="button" class="ghost copy" data-copy="replyOut" data-i18n="copy">Copy</button>
+        </div>
+        <p class="note" data-i18n="rtc.note">Experimental. The two browsers connect directly. No server stores anything.</p>
+      </div>
+      <p class="note rec" data-i18n="rec">Recording: off. This prototype records nothing.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <p data-i18n="foot">Early prototype for the project “Hands for Each Other: Peer-Operated Care Robots”. Open source, MIT licence. The arm is simulated: no real robot is connected.</p>
+  <p><a href="doc.html?f=protocol" data-i18n="foot.protocol">Protocol draft</a> · <a href="doc.html?f=readme" data-i18n="foot.readme">What works and what does not yet</a></p>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
